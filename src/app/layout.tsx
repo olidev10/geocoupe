@@ -17,7 +17,7 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: "GeoSection Studio",
-  description: "Foundation borehole section generator",
+  description: "Générateur de coupe de sondage pour fondations",
 };
 
 export default function RootLayout({

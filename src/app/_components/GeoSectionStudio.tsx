@@ -49,6 +49,19 @@ const SOIL_PATTERNS: readonly SoilPattern[] = [
   "mixed",
 ] as const;
 
+const PATTERN_LABELS: Record<SoilPattern, string> = {
+  solid: "Plein",
+  gravel: "Gravier",
+  "clay bands": "Bandes d’argile",
+  sandy: "Sableux",
+  rocky: "Rocheux",
+  organic: "Organique",
+  silty: "Limoneux",
+  diagonal: "Diagonales",
+  gravelly: "Graveleux",
+  mixed: "Mixte",
+};
+
 function clampNumber(value: number, min: number, max: number) {
   if (Number.isNaN(value)) return min;
   return Math.min(max, Math.max(min, value));
@@ -137,7 +150,7 @@ function buildSectionSvg(options: {
     boreId || "F1",
   )}</text>`;
   svg += `<text x="14" y="44" font-size="11" fill="#4a5a6a">${escSvg(
-    projName || "Untitled Project",
+    projName || "Projet sans titre",
   )}</text>`;
   if (boreLoc)
     svg += `<text x="14" y="58" font-size="10" fill="#6a7a8a">${escSvg(boreLoc)}</text>`;
@@ -181,7 +194,7 @@ function buildSectionSvg(options: {
 
   if (prevY < padTop + totalH_px) {
     svg += `<rect x="${padLeft}" y="${prevY}" width="${colW}" height="${padTop + totalH_px - prevY}" fill="#e8ecf0" stroke="#c0ccd8" stroke-width=".5" stroke-dasharray="4 3"/>`;
-    svg += `<text x="${padLeft + colW / 2}" y="${prevY + 16}" font-size="9" fill="#9aaabb" text-anchor="middle" font-style="italic">refus / end</text>`;
+    svg += `<text x="${padLeft + colW / 2}" y="${prevY + 16}" font-size="9" fill="#9aaabb" text-anchor="middle" font-style="italic">refus / fin</text>`;
   }
 
   const tickStep =
@@ -215,7 +228,7 @@ function buildSectionSvg(options: {
   svg += `<line x1="0" y1="${svgH - 18}" x2="${W}" y2="${svgH - 18}" stroke="#c8d4df" stroke-width=".5"/>`;
   svg += `<text x="14" y="${svgH - 6}" font-size="8" fill="#aab0bc">Sondage ${escSvg(
     boreId || "F1",
-  )} · ${escSvg(projName || "Untitled Project")} · Total: ${totalDepth.toFixed(
+  )} · ${escSvg(projName || "Projet sans titre")} · Profondeur totale : ${totalDepth.toFixed(
     2,
   )} m/TN</text>`;
 
@@ -231,7 +244,7 @@ function defaultLayers(): Layer[] {
       depth: 0.2,
       color: SOIL_COLORS[0],
       hatch: "organic",
-      description: "Topsoil",
+      description: "Terre végétale",
     },
     {
       id: 2,
@@ -239,7 +252,7 @@ function defaultLayers(): Layer[] {
       depth: 0.5,
       color: SOIL_COLORS[1],
       hatch: "silty",
-      description: "Clay silts, dark brownish",
+      description: "Limons argileux, brun foncé",
     },
     {
       id: 3,
@@ -247,7 +260,7 @@ function defaultLayers(): Layer[] {
       depth: 0.75,
       color: SOIL_COLORS[2],
       hatch: "clay bands",
-      description: "Brown clay",
+      description: "Argile brune",
     },
   ];
 }
@@ -323,7 +336,7 @@ export default function GeoSectionStudio() {
         ...prev,
         {
           id,
-          name: "New layer",
+          name: "Nouvelle couche",
           depth: Number.parseFloat((previousDepth + 0.3).toFixed(2)),
           color: SOIL_COLORS[prev.length % SOIL_COLORS.length],
           hatch: "solid",
@@ -346,7 +359,7 @@ export default function GeoSectionStudio() {
   function exportSVG() {
     const el = getSvgEl();
     if (!el) {
-      alert("Generate a section first.");
+      alert("Générez d’abord une coupe.");
       return;
     }
     const blob = new Blob([el.outerHTML], {
@@ -363,7 +376,7 @@ export default function GeoSectionStudio() {
   function exportPNG() {
     const el = getSvgEl();
     if (!el) {
-      alert("Generate a section first.");
+      alert("Générez d’abord une coupe.");
       return;
     }
     const vb = el.viewBox.baseVal;
@@ -395,7 +408,7 @@ export default function GeoSectionStudio() {
   function exportPDF() {
     const el = getSvgEl();
     if (!el) {
-      alert("Generate a section first.");
+      alert("Générez d’abord une coupe.");
       return;
     }
     const vb = el.viewBox.baseVal;
@@ -403,7 +416,7 @@ export default function GeoSectionStudio() {
     const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:${vb.width}px ${vb.height}px;margin:0}body{margin:0;padding:0}svg{display:block}</style></head><body>${svgStr}</body></html>`;
     const w = window.open("", "_blank");
     if (!w) {
-      alert("Allow popups to print as PDF.");
+      alert("Autorisez les popups pour imprimer en PDF.");
       return;
     }
     w.document.write(html);
@@ -419,14 +432,14 @@ export default function GeoSectionStudio() {
       <div className="gss-sidebar">
         <div className="gss-sidebarHeader">
           <h1>GeoSection Studio</h1>
-          <p>Foundation borehole section generator</p>
+          <p>Générateur de coupe de sondage pour fondations</p>
         </div>
 
-        <div className="gss-sectionTitle">Project info</div>
+        <div className="gss-sectionTitle">Informations projet</div>
         <div className="gss-fieldGroup">
           <div style={{ marginBottom: 8 }}>
             <label className="gss-label" htmlFor="proj-name">
-              Project name
+              Nom du projet
             </label>
             <input
               id="proj-name"
@@ -440,7 +453,7 @@ export default function GeoSectionStudio() {
           <div className="gss-fieldRow">
             <div>
               <label className="gss-label" htmlFor="bore-id">
-                Borehole ID
+                ID du sondage
               </label>
               <input
                 id="bore-id"
@@ -467,7 +480,7 @@ export default function GeoSectionStudio() {
           </div>
           <div style={{ marginTop: 8 }}>
             <label className="gss-label" htmlFor="bore-loc">
-              Location / Site
+              Localisation / Site
             </label>
             <input
               id="bore-loc"
@@ -480,12 +493,12 @@ export default function GeoSectionStudio() {
           </div>
         </div>
 
-        <div className="gss-sectionTitle">Borehole parameters</div>
+        <div className="gss-sectionTitle">Paramètres du sondage</div>
         <div className="gss-fieldGroup">
           <div className="gss-fieldRow">
             <div>
               <label className="gss-label" htmlFor="total-depth">
-                Total depth (m/TN)
+                Profondeur totale (m/TN)
               </label>
               <input
                 id="total-depth"
@@ -504,7 +517,7 @@ export default function GeoSectionStudio() {
             </div>
             <div>
               <label className="gss-label" htmlFor="scale">
-                Scale (px/m)
+                Échelle (px/m)
               </label>
               <input
                 id="scale"
@@ -525,7 +538,7 @@ export default function GeoSectionStudio() {
         </div>
 
         <div className="gss-sectionTitle">
-          Soil layers
+          Couches de sol
           <span style={{ fontSize: 10, color: "var(--gss-muted)" }}>
             {layers.length} / 10
           </span>
@@ -563,7 +576,7 @@ export default function GeoSectionStudio() {
                   <button
                     className="gss-layerDel"
                     type="button"
-                    aria-label={`Delete layer ${layer.name || i + 1}`}
+                    aria-label={`Supprimer la couche ${layer.name || i + 1}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       deleteLayer(layer.id);
@@ -577,7 +590,7 @@ export default function GeoSectionStudio() {
                 >
                   <div style={{ marginBottom: 6 }}>
                     <label className="gss-label" htmlFor={`layer-name-${layer.id}`}>
-                      Layer name
+                      Nom de la couche
                     </label>
                     <input
                       id={`layer-name-${layer.id}`}
@@ -585,7 +598,7 @@ export default function GeoSectionStudio() {
                       type="text"
                       value={layer.name}
                       onChange={(e) => updateLayer(layer.id, { name: e.target.value })}
-                      placeholder="Soil description"
+                      placeholder="Description du sol"
                     />
                   </div>
                   <div className="gss-fieldRow" style={{ marginBottom: 6 }}>
@@ -594,7 +607,7 @@ export default function GeoSectionStudio() {
                         className="gss-label"
                         htmlFor={`layer-depth-${layer.id}`}
                       >
-                        Base depth (m/TN)
+                        Profondeur de base (m/TN)
                       </label>
                       <input
                         id={`layer-depth-${layer.id}`}
@@ -630,7 +643,7 @@ export default function GeoSectionStudio() {
                       >
                         {SOIL_PATTERNS.map((p) => (
                           <option key={p} value={p}>
-                            {p}
+                            {PATTERN_LABELS[p]}
                           </option>
                         ))}
                       </select>
@@ -651,11 +664,11 @@ export default function GeoSectionStudio() {
                       onChange={(e) =>
                         updateLayer(layer.id, { description: e.target.value })
                       }
-                      placeholder="Additional notes"
+                      placeholder="Notes supplémentaires"
                     />
                   </div>
                   <div>
-                    <label className="gss-label">Color</label>
+                    <label className="gss-label">Couleur</label>
                     <div className="gss-colorDotRow">
                       {SOIL_COLORS.map((col) => (
                         <button
@@ -665,7 +678,7 @@ export default function GeoSectionStudio() {
                             layer.color === col ? "gss-colorDotSelected" : ""
                           }`}
                           style={{ background: col }}
-                          aria-label={`Set layer color to ${col}`}
+                          aria-label={`Définir la couleur de la couche sur ${col}`}
                           onClick={() => updateLayer(layer.id, { color: col })}
                         />
                       ))}
@@ -676,7 +689,7 @@ export default function GeoSectionStudio() {
                         onChange={(e) =>
                           updateLayer(layer.id, { color: e.target.value })
                         }
-                        aria-label="Pick a custom layer color"
+                        aria-label="Choisir une couleur personnalisée"
                       />
                     </div>
                   </div>
@@ -687,12 +700,12 @@ export default function GeoSectionStudio() {
         </div>
 
         <button className="gss-addBtn" type="button" onClick={addLayer}>
-          ＋ Add soil layer
+          ＋ Ajouter une couche
         </button>
 
         <div className="gss-actionRow">
           <button className="gss-btn gss-btnSecondary" type="button" onClick={resetAll}>
-            Reset
+            Réinitialiser
           </button>
           <button
             className="gss-btn gss-btnPrimary"
@@ -702,7 +715,7 @@ export default function GeoSectionStudio() {
               setLayers((prev) => [...prev]);
             }}
           >
-            Generate ↻
+            Générer ↻
           </button>
           <button className="gss-btn gss-btnExport" type="button" onClick={exportSVG}>
             SVG ↓
@@ -712,16 +725,16 @@ export default function GeoSectionStudio() {
 
       <div className="gss-previewPane">
         <div className="gss-previewToolbar">
-          <span>Section preview</span>
+          <span>Aperçu de la coupe</span>
           <div className="gss-toolbarBtns">
             <button className="gss-toolbarBtn" type="button" onClick={exportPDF}>
-              Print / PDF
+              Imprimer / PDF
             </button>
             <button className="gss-toolbarBtn" type="button" onClick={exportSVG}>
-              Export SVG
+              Exporter SVG
             </button>
             <button className="gss-toolbarBtn" type="button" onClick={exportPNG}>
-              Export PNG
+              Exporter PNG
             </button>
           </div>
         </div>
@@ -732,9 +745,9 @@ export default function GeoSectionStudio() {
           ) : (
             <div className="gss-emptyState">
               <p>
-                Add soil layers in the panel
+                Ajoutez des couches de sol dans le panneau
                 <br />
-                then click <strong>Generate</strong> to preview your section.
+                puis cliquez sur <strong>Générer</strong> pour afficher l’aperçu.
               </p>
             </div>
           )}
